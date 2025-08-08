@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: bash -c "python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    container_name: inova
+    volumes:
+      - .:/inova
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+  
+  db:
+    image: postgres:13  # Pode mudar a versão
+    container_name: inova-db
+    environment:
+      POSTGRES_USER: ${DB_USER}  # Usuário do BD
+      POSTGRES_PASSWORD: ${DB_PASSWORD}  # Senha do BD
+      POSTGRES_DB: ${DB_NAME}  # Nome do BD
+    volumes:
+      - postgres-data:/var/lib/postgresql/data  # Persistir os dados do BD em um volume
+    ports:
+      - "5432:5432"  # Porta do BD
+
+volumes:
+  postgres-data:  # Volume para persistência dos dados
